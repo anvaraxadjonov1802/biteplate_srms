@@ -1,0 +1,55 @@
+@startuml
+title BitePlate - Order History Recording and Query Activity Diagram
+
+|Waiter|
+start
+:Confirm customer order;
+
+|System|
+:Create Order object;
+:Set order status to QUEUED;
+
+|Kitchen|
+:Prepare and complete order;
+
+|Cashier|
+:Generate bill;
+
+|System|
+:Apply pricing strategy;
+:Calculate final total;
+
+|System|
+:Get OrderHistoryLog instance;
+
+note right
+Singleton Pattern controls access.
+Only one global OrderHistoryLog instance exists.
+end note
+
+|System|
+:Create OrderHistoryRecord;
+:Save order ID, table number, staff ID, items, total and timestamp;
+
+|Manager|
+:Request analytics report;
+
+|System|
+:Get records from OrderHistoryLog;
+
+note right
+Iterator-like traversal is used to process
+history records without exposing internal storage.
+end note
+
+|System|
+:Traverse records;
+:Calculate most ordered item;
+:Calculate total revenue;
+:Filter records by table or date range;
+
+|Manager|
+:View analytics output;
+
+stop
+@enduml

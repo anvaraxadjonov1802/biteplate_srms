@@ -1,0 +1,45 @@
+@startuml
+title BitePlate - Observer Pattern for Order Status Notifications
+
+skinparam classAttributeIconSize 0
+
+interface Subject {
+  + attach(observer: Observer): void
+  + detach(observer: Observer): void
+  + notifyObservers(): void
+}
+
+interface Observer {
+  + update(order: Order): void
+}
+
+class Order {
+  - id: int
+  - status: OrderStatus
+  - observers: List<Observer>
+  + attach(observer: Observer): void
+  + detach(observer: Observer): void
+  + notifyObservers(): void
+  + setStatus(status: OrderStatus): void
+}
+
+class WaiterNotifier {
+  + update(order: Order): void
+}
+
+class ManagerDashboard {
+  + update(order: Order): void
+}
+
+class KitchenDisplay {
+  + update(order: Order): void
+}
+
+Subject <|.. Order
+Observer <|.. WaiterNotifier
+Observer <|.. ManagerDashboard
+Observer <|.. KitchenDisplay
+
+Order o-- "0..*" Observer : notifies
+
+@enduml

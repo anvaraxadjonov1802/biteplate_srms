@@ -1,0 +1,54 @@
+@startuml
+title BitePlate - Command Pattern for Kitchen Queue
+
+skinparam classAttributeIconSize 0
+
+interface KitchenCommand {
+  + execute(): Order
+  + undo(): Order
+}
+
+class PrepareOrderCommand {
+  - order: Order
+  - previousStatus: OrderStatus
+  + execute(): Order
+  + undo(): Order
+}
+
+class CancelOrderCommand {
+  - order: Order
+  - previousStatus: OrderStatus
+  + execute(): Order
+  + undo(): Order
+}
+
+class KitchenQueue {
+  - history: List<KitchenCommand>
+  + executeCommand(command: KitchenCommand): Order
+  + undoLastAction(): Order
+}
+
+class Chef {
+  + prepare(order: Order): void
+  + cancel(order: Order): void
+}
+
+class Order {
+  - id: int
+  - status: OrderStatus
+  + changeStatus(status: OrderStatus): void
+}
+
+KitchenCommand <|.. PrepareOrderCommand
+KitchenCommand <|.. CancelOrderCommand
+
+PrepareOrderCommand --> Order : modifies
+CancelOrderCommand --> Order : modifies
+
+KitchenQueue o-- "0..*" KitchenCommand : stores history
+KitchenQueue --> KitchenCommand : invokes
+
+PrepareOrderCommand --> Chef : receiver
+CancelOrderCommand --> Chef : receiver
+
+@enduml

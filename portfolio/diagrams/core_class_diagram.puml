@@ -1,0 +1,172 @@
+@startuml
+title BitePlate SRMS - Core System Class Diagram
+
+skinparam classAttributeIconSize 0
+
+abstract class MenuItem {
+  - id: int
+  - name: string
+  - price: decimal
+  - containsAllergen: bool
+  + getPrice(): decimal
+  + getDescription(): string
+}
+
+class Starter
+class MainCourse
+class Dessert
+class Beverage
+
+MenuItem <|-- Starter
+MenuItem <|-- MainCourse
+MenuItem <|-- Dessert
+MenuItem <|-- Beverage
+
+class ComboMeal {
+  - items: List<MenuItem>
+  + addItem(item: MenuItem): void
+  + removeItem(item: MenuItem): void
+  + getPrice(): decimal
+}
+
+MenuItem <|-- ComboMeal
+ComboMeal o-- "1..*" MenuItem : contains
+
+class RestaurantTable {
+  - id: int
+  - tableNumber: int
+  - capacity: int
+  - status: TableStatus
+  + seatCustomer(): void
+  + clearTable(): void
+}
+
+class Reservation {
+  - id: int
+  - customerName: string
+  - reservationTime: datetime
+  - guestCount: int
+  + confirm(): void
+  + cancel(): void
+}
+
+RestaurantTable o-- "0..*" Reservation : has
+
+class Order {
+  - id: int
+  - status: OrderStatus
+  - createdAt: datetime
+  + addItem(item: OrderItem): void
+  + cancel(): void
+  + totalAmount(): decimal
+}
+
+class OrderItem {
+  - id: int
+  - quantity: int
+  - specialNote: string
+  + subtotal(): decimal
+}
+
+RestaurantTable o-- "0..*" Order : receives
+Order *-- "1..*" OrderItem : contains
+OrderItem --> MenuItem : references
+
+abstract class Staff {
+  - id: int
+  - fullName: string
+  - role: StaffRole
+  + login(): bool
+  + performAction(): void
+}
+
+class Waiter {
+  + takeOrder(): Order
+}
+
+class Chef {
+  + prepareOrder(order: Order): void
+}
+
+class Cashier {
+  + generateBill(order: Order): Bill
+}
+
+class Manager {
+  + viewReports(): void
+}
+
+Staff <|-- Waiter
+Staff <|-- Chef
+Staff <|-- Cashier
+Staff <|-- Manager
+
+Waiter --> Order : creates
+Chef --> Order : prepares
+Cashier --> Bill : generates
+
+class Bill {
+  - id: int
+  - subtotal: decimal
+  - discount: decimal
+  - tax: decimal
+  - total: decimal
+  + calculateTotal(): decimal
+}
+
+class BillLineItem {
+  - id: int
+  - itemName: string
+  - quantity: int
+  - lineTotal: decimal
+}
+
+Bill *-- "1..*" BillLineItem : composed of
+Bill --> Order : generated from
+
+class OrderHistoryLog <<Singleton>> {
+  - instance: OrderHistoryLog
+  - records: List<OrderHistoryRecord>
+  - OrderHistoryLog()
+  + getInstance(): OrderHistoryLog
+  + addRecord(record: OrderHistoryRecord): void
+  + getRecords(): Iterator
+}
+
+class OrderHistoryRecord {
+  - orderId: int
+  - tableNumber: int
+  - staffId: int
+  - itemsSummary: string
+  - total: decimal
+  - timestamp: datetime
+}
+
+OrderHistoryLog *-- "0..*" OrderHistoryRecord : stores
+Order --> OrderHistoryLog : writes to
+
+enum TableStatus {
+  FREE
+  RESERVED
+  OCCUPIED
+  AWAITING_BILL
+  CLEARED
+}
+
+enum OrderStatus {
+  NEW
+  QUEUED
+  PREPARING
+  CANCELLED
+  SERVED
+  PAID
+}
+
+enum StaffRole {
+  WAITER
+  CHEF
+  CASHIER
+  MANAGER
+}
+
+@enduml

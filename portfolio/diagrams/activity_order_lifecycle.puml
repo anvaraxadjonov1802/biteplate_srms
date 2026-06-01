@@ -1,0 +1,84 @@
+@startuml
+title BitePlate - Full Order Lifecycle Activity Diagram
+
+|Customer|
+start
+:Arrives at restaurant;
+
+|Waiter|
+:Check available table;
+
+|System|
+if (Table available?) then (Yes)
+  :Set table status to Occupied;
+else (No)
+  :Suggest reservation or waiting list;
+  stop
+endif
+
+|Waiter|
+:Take customer order;
+
+|Customer|
+:Choose menu items and customisations;
+
+|Waiter|
+:Submit order;
+
+|System|
+:Validate order input;
+:Create order with QUEUED status;
+:Add order to kitchen queue;
+
+|Kitchen|
+:View kitchen queue;
+
+if (Customer modifies before preparation?) then (Yes)
+  |Waiter|
+  :Modify order;
+  |System|
+  :Update order details;
+else (No)
+endif
+
+|Kitchen|
+:Start preparing order;
+
+|System|
+:Set order status to PREPARING;
+
+|Kitchen|
+:Complete preparation;
+
+|Waiter|
+:Serve order to customer;
+
+|Customer|
+:Finish meal and request bill;
+
+|Cashier|
+:Generate bill;
+
+|System|
+:Apply pricing strategy;
+:Calculate tax, discount and total;
+
+|Customer|
+if (Payment method?) then (Cash)
+  :Pay by cash;
+else (Card)
+  :Pay by card;
+endif
+
+|System|
+:Set order status to PAID;
+:Write order to OrderHistoryLog;
+
+|Waiter|
+:Clear table;
+
+|System|
+:Set table status to FREE;
+
+stop
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+title BitePlate - Strategy Pattern for Pricing Engine
+
+skinparam classAttributeIconSize 0
+
+interface PricingStrategy {
+  + calculate(order: Order): PricingResult
+}
+
+class StandardPricing {
+  + calculate(order: Order): PricingResult
+}
+
+class HappyHourPricing {
+  + calculate(order: Order): PricingResult
+}
+
+class LoyaltyCardPricing {
+  + calculate(order: Order): PricingResult
+}
+
+class PricingContext {
+  - strategy: PricingStrategy
+  + setStrategy(strategy: PricingStrategy): void
+  + calculateTotal(order: Order): PricingResult
+}
+
+class BillingService {
+  + generateBill(order: Order, strategyName: string): Bill
+}
+
+class Order {
+  + totalAmount(): decimal
+}
+
+class Bill {
+  - subtotal: decimal
+  - discount: decimal
+  - tax: decimal
+  - total: decimal
+}
+
+PricingStrategy <|.. StandardPricing
+PricingStrategy <|.. HappyHourPricing
+PricingStrategy <|.. LoyaltyCardPricing
+
+PricingContext o-- PricingStrategy
+BillingService --> PricingContext : uses
+BillingService --> Bill : creates
+PricingStrategy --> Order : calculates from
+
+@enduml
